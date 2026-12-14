@@ -2,8 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Buscamundo</title>
-<meta name="claude:search" content="Buscador en español que muestra resultados dentro de la página: resumen de Wikipedia con imagen, lista de artículos y una respuesta con IA. Incluye accesos rápidos a Google, YouTube, Mapas y Noticias. Pensado para celular.">
+<title>Buscamundo Nicaragua</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b7a75">
 <link rel="manifest" href="manifest.json">
@@ -15,72 +14,116 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1e;--card:#16282e;--ink:#e6f1f2;--mute:#93aab0;--line:#27414a;--acc:#3cc4bb;--acc-ink:#07201f;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1a1e;--card:#16282e;--ink:#e6f1f2;--mute:#93aab0;--line:#27414a;--acc:#3cc4bb;--acc-ink:#07201f;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;line-height:1.5}
-main{max-width:620px;margin:0 auto;padding:7vh 18px 40px}
-h1{font-size:1.9rem;line-height:1.15;margin:0 0 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.45}
+main{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:1.8rem;margin:0}
+.tag{color:var(--mute);margin:2px 0 16px}
 .box{display:flex;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px}
 .box:focus-within{border-color:var(--acc)}
-input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.1rem;padding:10px 8px;outline:0}
+input,select{font:inherit;color:var(--ink)}
+.box input{flex:1;min-width:0;border:0;background:transparent;font-size:1.1rem;padding:10px 8px;outline:0}
 .go{border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:700;padding:0 18px;cursor:pointer}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.quick a{font-size:.9rem;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);text-decoration:none}
-section{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-section h2{font-size:1.05rem;margin:0 0 8px}
-.ia p,.wiki p{margin:0 0 8px;white-space:pre-wrap}
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:.95rem;margin:0 0 6px;color:var(--mute);font-weight:400;text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:1.7rem;font-weight:700}
+.mute{color:var(--mute);font-size:.9rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row input,.row select{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:8px;font-size:1rem;max-width:140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a,.chips button{font:inherit;font-size:.95rem;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;text-decoration:none;cursor:pointer}
+.sos a{border-color:var(--acc);color:var(--acc);font-weight:700}
 .wiki img{float:right;max-width:38%;max-height:150px;border-radius:8px;margin:0 0 8px 12px}
 .wiki a.more{color:var(--acc);font-weight:700;text-decoration:none}
-.res a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.res a:last-child{border:0}
-.res b{display:block;color:var(--acc)}
-.res span{font-size:.92rem;color:var(--mute)}
-.mute{color:var(--mute)}
+.res a{display:block;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.res a:last-child{border:0}.res b{display:block;color:var(--acc)}.res span{font-size:.9rem;color:var(--mute)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Buscamundo</h1>
+<p class="tag">Lo que necesitas cada día en Nicaragua</p>
 <div class="box"><input id="q" type="search" placeholder="Busca lo que quieras" enterkeyhint="search" autocomplete="off"><button class="go" id="go">Buscar</button></div>
-<div class="quick" id="quick" hidden></div>
-<section class="ia" id="ia" hidden><h2>Respuesta con IA</h2><p id="iat" class="mute"></p></section>
-<section class="wiki" id="wiki" hidden><h2 id="wt"></h2><img id="wi" alt="" hidden><p id="wx"></p><a class="more" id="wm" target="_blank" rel="noopener">Leer en Wikipedia</a></section>
-<section class="res" id="res" hidden><h2>Más resultados de Wikipedia</h2><div id="rl"></div></section>
+
+<div id="results" hidden>
+<div class="chips card" id="quick"></div>
+<div class="card wiki" id="wiki" hidden><h2>Wikipedia</h2><b id="wt"></b><p id="wx"></p><img id="wi" alt="" hidden><a class="more" id="wm" target="_blank" rel="noopener">Leer más</a></div>
+<div class="card res" id="res" hidden><h2>Más artículos</h2><div id="rl"></div></div>
 <p class="mute" id="msg"></p>
+</div>
+
+<div class="card"><h2>Dólar hoy</h2>
+<div class="big" id="fx">…</div><div class="mute" id="fxn">Cargando…</div>
+<div class="row"><input id="amt" type="number" inputmode="decimal" placeholder="Monto" value="100"><select id="dir"><option value="u">US$ a C$</option><option value="c">C$ a US$</option></select><b id="conv"></b></div></div>
+
+<div class="card"><h2>Clima</h2>
+<select id="city" style="width:100%;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:8px;font-size:1rem"></select>
+<div class="big" id="tmp" style="margin-top:8px">…</div><div class="mute" id="wdesc"></div></div>
+
+<div class="card"><h2>Cerca de ti</h2><div class="chips" id="near"></div></div>
+<div class="card"><h2>Próximo feriado</h2><div id="hol" class="big" style="font-size:1.2rem"></div><div class="mute" id="holn"></div></div>
+<div class="card"><h2>Emergencias</h2><div class="chips sos" id="sos"></div><div class="mute" style="margin-top:6px">Verifica estos números con las autoridades de tu zona.</div></div>
+<p class="mute" style="text-align:center;margin-top:18px">Buscamundo · hecho en Nicaragua</p>
 </main>
 <script>
-var q=document.getElementById("q"),$=function(i){return document.getElementById(i)};
-var sampleP=null;
-try{sampleP=(window.claude&&window.claude.use)?window.claude.use("sample"):null}catch(e){}
+var $=function(i){return document.getElementById(i)},q=$("q");
+function el(t,p,x){var e=document.createElement(t);for(var k in p)e[k]=p[k];if(x)e.textContent=x;return e}
 function txt(h){return new DOMParser().parseFromString(h,"text/html").body.textContent||""}
-function quick(t){var e=encodeURIComponent(t),q=$("quick");q.innerHTML="";
-[["Google","https://www.google.com/search?q="+e],["Imágenes","https://www.google.com/search?tbm=isch&q="+e],["YouTube","https://www.youtube.com/results?search_query="+e],["Mapas","https://www.google.com/maps/search/"+e],["Noticias","https://news.google.com/search?hl=es&q="+e]].forEach(function(x){var a=document.createElement("a");a.href=x[1];a.target="_blank";a.rel="noopener";a.textContent=x[0];q.appendChild(a)});q.hidden=false}
+
+/* Accesos */
+function links(box,arr){arr.forEach(function(x){var a=el("a",{href:x[1],target:"_blank",rel:"noopener"},x[0]);$(box).appendChild(a)})}
+links("near",[["Farmacias","https://www.google.com/maps/search/farmacias+cerca+de+mí"],["Bancos y cajeros","https://www.google.com/maps/search/bancos+cerca+de+mí"],["Restaurantes","https://www.google.com/maps/search/restaurantes+cerca+de+mí"],["Gasolineras","https://www.google.com/maps/search/gasolineras+cerca+de+mí"],["Hospitales","https://www.google.com/maps/search/hospitales+cerca+de+mí"],["Supermercados","https://www.google.com/maps/search/supermercados+cerca+de+mí"]]);
+links("sos",[["Policía 118","tel:118"],["Bomberos 115","tel:115"],["Cruz Roja 128","tel:128"]]);
+
+/* Dólar */
+var rate=null;
+function conv(){var v=parseFloat($("amt").value);if(!rate||isNaN(v)){$("conv").textContent="";return}
+$("conv").textContent=$("dir").value=="u"?"= C$ "+(v*rate).toFixed(2):"= US$ "+(v/rate).toFixed(2)}
+fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json()}).then(function(d){rate=d.rates.NIO;
+$("fx").textContent="C$ "+rate.toFixed(2)+" = US$ 1";$("fxn").textContent="Tasa de referencia del mercado. La oficial la publica el Banco Central de Nicaragua.";conv()})
+.catch(function(){$("fx").textContent="Sin conexión";$("fxn").textContent="No se pudo cargar la tasa."});
+$("amt").oninput=conv;$("dir").onchange=conv;
+
+/* Clima */
+var C=[["Managua",12.136,-86.251],["León",12.437,-86.879],["Granada",11.930,-85.956],["Masaya",11.974,-86.094],["Matagalpa",12.926,-85.917],["Estelí",13.092,-86.354],["Chinandega",12.629,-87.131],["Rivas",11.437,-85.826],["Bluefields",12.014,-83.764],["Jinotega",13.091,-86.002]];
+C.forEach(function(c,i){$("city").appendChild(el("option",{value:i},c[0]))});
+var saved=0;try{saved=+localStorage.getItem("city")||0}catch(e){}
+$("city").value=saved;
+function wx(c){if(c==0)return"Despejado";if(c<4)return"Parcialmente nublado";if(c<49)return"Nublado o neblina";if(c<68)return"Lluvia";if(c<78)return"Lluvia";if(c<83)return"Chubascos";if(c>=95)return"Tormenta";return"Variable"}
+function clima(){var c=C[$("city").value];try{localStorage.setItem("city",$("city").value)}catch(e){}
+$("tmp").textContent="…";$("wdesc").textContent="";
+fetch("https://api.open-meteo.com/v1/forecast?latitude="+c[1]+"&longitude="+c[2]+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FManagua&forecast_days=1")
+.then(function(r){return r.json()}).then(function(d){$("tmp").textContent=Math.round(d.current.temperature_2m)+" °C · "+wx(d.current.weather_code);
+$("wdesc").textContent="Hoy: máx "+Math.round(d.daily.temperature_2m_max[0])+"°, mín "+Math.round(d.daily.temperature_2m_min[0])+"° · lluvia "+d.daily.precipitation_probability_max[0]+"%"})
+.catch(function(){$("tmp").textContent="Sin conexión"})}
+$("city").onchange=clima;clima();
+
+/* Feriados fijos */
+(function(){var H=[[1,1,"Año Nuevo"],[5,1,"Día del Trabajo"],[7,19,"Día de la Revolución"],[9,14,"Batalla de San Jacinto"],[9,15,"Independencia"],[12,8,"La Purísima"],[12,25,"Navidad"]];
+var n=new Date(),y=n.getFullYear(),best=null;
+H.forEach(function(h){var d=new Date(y,h[0]-1,h[1]);if(d<new Date(y,n.getMonth(),n.getDate()))d=new Date(y+1,h[0]-1,h[1]);if(!best||d<best.d)best={d:d,n:h[2]}});
+var days=Math.round((best.d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+$("hol").textContent=best.n;$("holn").textContent=best.d.toLocaleDateString("es",{day:"numeric",month:"long"})+(days==0?" · ¡hoy!":" · faltan "+days+" días")+" · No incluye Semana Santa ni feriados locales."})();
+
+/* Búsqueda */
+function quick(t){var e=encodeURIComponent(t),b=$("quick");b.innerHTML="";
+[["Google","https://www.google.com/search?q="+e+"+Nicaragua"],["Imágenes","https://www.google.com/search?tbm=isch&q="+e],["YouTube","https://www.youtube.com/results?search_query="+e],["Mapas","https://www.google.com/maps/search/"+e],["Noticias","https://news.google.com/search?hl=es-419&gl=NI&q="+e]].forEach(function(x){b.appendChild(el("a",{href:x[1],target:"_blank",rel:"noopener"},x[0]))})}
 async function wikipedia(t){
- var r=await fetch("https://es.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&origin=*&srsearch="+encodeURIComponent(t));
- var d=await r.json(),items=d.query.search;
- if(!items.length){return false}
- var s=await fetch("https://es.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(items[0].title.replace(/ /g,"_")));
- var j=await s.json();
- $("wt").textContent=j.title||items[0].title;$("wx").textContent=j.extract||txt(items[0].snippet);
- $("wm").href=(j.content_urls&&j.content_urls.desktop.page)||("https://es.wikipedia.org/wiki/"+encodeURIComponent(items[0].title));
- var im=$("wi");if(j.thumbnail){im.src=j.thumbnail.source;im.hidden=false;im.onerror=function(){im.hidden=true}}else{im.hidden=true}
- $("wiki").hidden=false;
- var l=$("rl");l.innerHTML="";
- items.slice(1).forEach(function(it){var a=document.createElement("a");a.href="https://es.wikipedia.org/wiki/"+encodeURIComponent(it.title.replace(/ /g,"_"));a.target="_blank";a.rel="noopener";var b=document.createElement("b");b.textContent=it.title;var sp=document.createElement("span");sp.textContent=txt(it.snippet)+"…";a.appendChild(b);a.appendChild(sp);l.appendChild(a)});
- $("res").hidden=!items.length>1&&true;$("res").hidden=items.length<2;
- return true}
-async function ia(t){
- var s=sampleP?await sampleP:null;if(!s)return;
- $("ia").hidden=false;$("iat").textContent="Pensando…";
- try{await s("Responde en español, de forma clara y breve (máximo 120 palabras), a esta búsqueda: "+t,{onText:function(o){$("iat").textContent=o.text;$("iat").className=""}})}
- catch(e){$("ia").hidden=true}}
-async function run(){
- var t=q.value.trim();if(!t)return;
- ["ia","wiki","res"].forEach(function(i){$(i).hidden=true});$("msg").textContent="Buscando…";quick(t);
- ia(t);
- try{var ok=await wikipedia(t);$("msg").textContent=ok?"":"Sin resultados en Wikipedia. Prueba los accesos de arriba."}
- catch(e){$("msg").textContent="Wikipedia no está disponible aquí. Usa los accesos de arriba."}}
-var pq=new URLSearchParams(location.search).get("q");if(pq){q.value=pq;run()}
+var r=await fetch("https://es.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&origin=*&srsearch="+encodeURIComponent(t));
+var items=(await r.json()).query.search;if(!items.length)return false;
+var s=await fetch("https://es.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(items[0].title.replace(/ /g,"_")));var j=await s.json();
+$("wt").textContent=j.title||items[0].title;$("wx").textContent=j.extract||txt(items[0].snippet);
+$("wm").href=(j.content_urls&&j.content_urls.desktop.page)||"https://es.wikipedia.org/wiki/"+encodeURIComponent(items[0].title);
+var im=$("wi");if(j.thumbnail){im.src=j.thumbnail.source;im.hidden=false;im.onerror=function(){im.hidden=true}}else im.hidden=true;
+$("wiki").hidden=false;var l=$("rl");l.innerHTML="";
+items.slice(1).forEach(function(it){var a=el("a",{href:"https://es.wikipedia.org/wiki/"+encodeURIComponent(it.title.replace(/ /g,"_")),target:"_blank",rel:"noopener"});a.appendChild(el("b",{},it.title));a.appendChild(el("span",{},txt(it.snippet)+"…"));l.appendChild(a)});
+$("res").hidden=items.length<2;return true}
+async function run(){var t=q.value.trim();if(!t)return;
+$("results").hidden=false;$("wiki").hidden=true;$("res").hidden=true;$("msg").textContent="Buscando…";quick(t);
+try{$("msg").textContent=(await wikipedia(t))?"":"Sin resultados en Wikipedia. Prueba los botones de arriba."}
+catch(e){$("msg").textContent="No se pudo consultar Wikipedia. Usa los botones de arriba."}}
 $("go").onclick=run;q.addEventListener("keydown",function(e){if(e.key==="Enter")run()});
+var pq=new URLSearchParams(location.search).get("q");if(pq){q.value=pq;run()}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>
 </body>
